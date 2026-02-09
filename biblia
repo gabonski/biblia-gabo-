@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurador Solar Pro - Biblia Eléctrica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --secondary: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --pylontech: #0066b3;
+            --pytes: #e11d48;
+            --victron: #0066b3;
+            --luxpower: #7c3aed;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--gradient);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .steps-nav {
+            display: flex;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            padding: 1rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .step-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .step-btn:hover, .step-btn.active {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37,99,235,0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            padding-bottom: 100px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.5rem 1.5rem;
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border-radius: 20px;
+        }
+
+        .tab.active {
+            color: white;
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .product-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .product-card.selected {
+            border-color: var(--success);
+            background: rgba(16,185,129,0.1);
+            box-shadow: 0 0 30px rgba(16,185,129,0.3);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .product-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .brand-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pylontech { background: var(--pylontech); }
+        .badge-pytes { background: var(--pytes); }
+        .badge-victron { background: var(--victron); }
+        .badge-luxpower { background: var(--luxpower); }
+
+        .specs-table {
+            width: 100%;
+            margin: 1rem 0;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .specs-table td {
+            padding: 0.6rem 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .specs-table td:first-child {
+            color: rgba(255,255,255,0.6);
+            width: 55%;
+        }
+
+        .specs-table td:last-child {
+            font-weight: 600;
+            color: var(--secondary);
+            text-align: right;
+        }
+
+        .specs-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .select-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-btn:hover {
+            background: #1d4ed8;
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(37,99,235,0.4);
+        }
+
+        .select-btn.selected {
+            background: var(--success);
+        }
+
+        .calculator {
+            background: rgba(255,255,255,0.05);
+            padding: 2.5rem;
+            border-radius: 20px;
+            margin: 2rem 0;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: rgba(255,255,255,0.8);
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .calc-result {
+            background: var(--gradient);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            text-align: center;
+            display: none;
+        }
+
+        .calc-result.active {
+            display: block;
+        }
+
+        .calc-result h3 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .big-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .config-panel {
+            background: rgba(255,255,255,0.05);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-top: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .config-item:last-child {
+            border-bottom: none;
+        }
+
+        .config-label {
+            font-weight: 600;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .config-value {
+            color: var(--secondary);
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .warning-box {
+            display: none;
+            background: rgba(239,68,68,0.15);
+            border: 2px solid var(--danger);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-top: 1.5rem;
+            color: var(--danger);
+        }
+
+        .warning-box.active {
+            display: block;
+        }
+
+        .info-box {
+            background: rgba(37,99,235,0.1);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 0 15px 15px 0;
+            margin: 1.5rem 0;
+        }
+
+        .summary-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30,41,59,0.98);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-top: 3px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            z-index: 1000;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .summary-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: var(--secondary);
+            font-size: 1.1rem;
+        }
+
+        .export-btn {
+            padding: 0.8rem 2rem;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .export-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(16,185,129,0.4);
+        }
+
+        .checklist {
+            margin-top: 1rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .status-ok { background: var(--success); color: white; }
+        .status-warn { background: var(--secondary); color: white; }
+        .status-error { background: var(--danger); color: white; }
+
+        .tech-specs { display: none; }
+        .tech-specs.active { display: block; }
+
+        .model-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin: 0.2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .product-grid { grid-template-columns: 1fr; }
+            .summary-bar { flex-direction: column; text-align: center; }
+            .steps-nav { gap: 0.5rem; }
+            .step-btn { padding: 0.6rem 1rem; font-size: 0.9rem; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <header>
+        <h1>⚡ Biblia Eléctrica - Configurador Solar</h1>
+        <p>Configuración profesional de sistemas de energía con Pylontech, Pytes, Victron y LuxPower</p>
+    </header>
+
+    <nav class="steps-nav">
+        <button class="step-btn active" onclick="showSection('baterias')">1. Baterías</button>
+        <button class="step-btn" onclick="showSection('capacidad')">2. Capacidad</button>
+        <button class="step-btn" onclick="showSection('inversores')">3. Inversores</button>
+        <button class="step-btn" onclick="showSection('resumen')">4. Resumen</button>
+    </nav>
+
+    <div class="container">
+
+        <!-- SECCIÓN 1: BATERÍAS -->
+        <section id="baterias" class="section active">
+            <h2 style="text-align: center; margin-bottom: 0.5rem; font-size: 2rem;">Selecciona tu Batería</h2>
+            <p style="text-align: center; color: rgba(255,255,255,0.6); margin-bottom: 2rem;">
+                Selecciona el modelo y haz clic en "Seleccionar" para configurar tu banco
+            </p>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('pylontech')">Pylontech</button>
+                <button class="tab" onclick="showTab('pytes')">Pytes</button>
+            </div>
+
+            <!-- PYLONTECH -->
+            <div id="pylontech" class="tech-specs active">
+                <div class="product-grid">
+                    <!-- FIDUS -->
+                    <div class="product-card" id="fidus">
+                        <div class="product-header">
+                            <h3 class="product-title">Fidus LFP48-100</h3>
+                            <span class="brand-badge badge-pylontech">PYLONTECH</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Rack 19"</span>
+                            <span class="model-tag">4.8 kWh</span>
+                            <span class="model-tag">100Ah</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>4.8 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>48V (51.2V real)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>100Ah</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>50A</td></tr>
+                            <tr><td>Corriente Pico</td><td>100A (10s)</td></tr>
+                            <tr><td>DoD Máximo</td><td>95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>6,000 @ 95% DoD</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Peso</td><td>42 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>442×420×132 mm (3U)</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN 2.0B</td></tr>
+                            <tr><td>Certificaciones</td><td>CE, IEC62619, UN38.3</td></tr>
+                            <tr><td>Garantía</td><td>10 años</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('Fidus LFP48-100', 4800, 50, 51.2, 'Pylontech', 100)">Seleccionar Fidus</button>
+                    </div>
+
+                    <!-- FIDUS PLUS -->
+                    <div class="product-card" id="fidus-plus">
+                        <div class="product-header">
+                            <h3 class="product-title">Fidus Plus LFP48-150</h3>
+                            <span class="brand-badge badge-pylontech">PYLONTECH</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Rack 19"</span>
+                            <span class="model-tag">7.2 kWh</span>
+                            <span class="model-tag">150Ah</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>7.2 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>48V (51.2V real)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>150Ah</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>75A</td></tr>
+                            <tr><td>Corriente Pico</td><td>150A (10s)</td></tr>
+                            <tr><td>DoD Máximo</td><td>95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>6,000 @ 95% DoD</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Peso</td><td>55 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>442×420×177 mm (4U)</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN 2.0B</td></tr>
+                            <tr><td>Certificaciones</td><td>CE, IEC62619, UN38.3</td></tr>
+                            <tr><td>Garantía</td><td>10 años</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('Fidus Plus LFP48-150', 7200, 75, 51.2, 'Pylontech', 150)">Seleccionar Fidus Plus</button>
+                    </div>
+
+                    <!-- PELIO LFP48-100 -->
+                    <div class="product-card" id="pelio-100">
+                        <div class="product-header">
+                            <h3 class="product-title">Pelio LFP48-100</h3>
+                            <span class="brand-badge badge-pylontech">PYLONTECH</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Suelo/Pared</span>
+                            <span class="model-tag">4.8 kWh</span>
+                            <span class="model-tag">Estético</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>4.8 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>48V (51.2V real)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>100Ah</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>50A</td></tr>
+                            <tr><td>Corriente Pico</td><td>100A (10s)</td></tr>
+                            <tr><td>DoD Máximo</td><td>95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>6,000 @ 95% DoD</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Peso</td><td>45 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>580×330×180 mm</td></tr>
+                            <tr><td>Montaje</td><td>Suelo o pared</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN 2.0B</td></tr>
+                            <tr><td>Certificaciones</td><td>CE, IEC62619, UN38.3</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('Pelio LFP48-100', 4800, 50, 51.2, 'Pylontech', 100)">Seleccionar Pelio 100</button>
+                    </div>
+
+                    <!-- PELIO LFP48-200 -->
+                    <div class="product-card" id="pelio-200">
+                        <div class="product-header">
+                            <h3 class="product-title">Pelio LFP48-200</h3>
+                            <span class="brand-badge badge-pylontech">PYLONTECH</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Suelo/Pared</span>
+                            <span class="model-tag">9.6 kWh</span>
+                            <span class="model-tag">Estético</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>9.6 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>48V (51.2V real)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>200Ah</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>100A</td></tr>
+                            <tr><td>Corriente Pico</td><td>200A (10s)</td></tr>
+                            <tr><td>DoD Máximo</td><td>95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>6,000 @ 95% DoD</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Peso</td><td>82 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>580×330×320 mm</td></tr>
+                            <tr><td>Montaje</td><td>Suelo o pared</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN 2.0B</td></tr>
+                            <tr><td>Certificaciones</td><td>CE, IEC62619, UN38.3</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('Pelio LFP48-200', 9600, 100, 51.2, 'Pylontech', 200)">Seleccionar Pelio 200</button>
+                    </div>
+
+                    <!-- UF5000-G2 -->
+                    <div class="product-card" id="uf5000">
+                        <div class="product-header">
+                            <h3 class="product-title">UF5000-G2</h3>
+                            <span class="brand-badge badge-pylontech">PYLONTECH</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Rack 19"</span>
+                            <span class="model-tag">4.8 kWh</span>
+                            <span class="model-tag">Breaker Integrado</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>4.8 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>48V (51.2V real)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>100Ah</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>100A</td></tr>
+                            <tr><td>Corriente Pico</td><td>120A (15min)</td></tr>
+                            <tr><td>DoD Máximo</td><td>95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>6,000 @ 95% DoD</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Peso</td><td>39.7 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>442×420×161 mm (3.5U)</td></tr>
+                            <tr><td>Protección</td><td>Breaker 100A integrado</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN 2.0B</td></tr>
+                            <tr><td>Certificaciones</td><td>CE, IEC62619, UN38.3</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('UF5000-G2', 4800, 100, 51.2, 'Pylontech', 100)">Seleccionar UF5000-G2</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PYTES -->
+            <div id="pytes" class="tech-specs">
+                <div class="product-grid">
+                    <!-- V5 -->
+                    <div class="product-card" id="pytes-v5">
+                        <div class="product-header">
+                            <h3 class="product-title">E-Box V5 / V5°</h3>
+                            <span class="brand-badge badge-pytes">PYTES</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Rack 19"</span>
+                            <span class="model-tag">5.12 kWh</span>
+                            <span class="model-tag">100Ah</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>5.12 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>51.2V (15S LFP)</td></tr>
+                            <tr><td>Rango Voltaje</td><td>47.5V - 57.8V</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>100A</td></tr>
+                            <tr><td>Corriente Pico</td><td>180A (15s)</td></tr>
+                            <tr><td>Eficiencia</td><td>≥95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>>6,000 ciclos</td></tr>
+                            <tr><td>Vida Útil</td><td>≥10 años</td></tr>
+                            <tr><td>Peso</td><td>44 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>442×530×140 mm (3.2U)</td></tr>
+                            <tr><td>Terminal</td><td>Phoenix M6 Bolt / Amphenol</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN, WiFi opcional</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1973, UL9540A, IEC62619, UN38.3</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('E-Box V5', 5120, 100, 51.2, 'Pytes', 100)">Seleccionar E-Box V5</button>
+                    </div>
+
+                    <!-- V12 -->
+                    <div class="product-card" id="pytes-v12">
+                        <div class="product-header">
+                            <h3 class="product-title">E-Box V12</h3>
+                            <span class="brand-badge badge-pytes">PYTES</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">Rack 19"</span>
+                            <span class="model-tag">12.0 kWh</span>
+                            <span class="model-tag">234Ah</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Capacidad Nominal</td><td>12.0 kWh</td></tr>
+                            <tr><td>Voltaje Nominal</td><td>51.2V (15S LFP)</td></tr>
+                            <tr><td>Capacidad Ah</td><td>234Ah</td></tr>
+                            <tr><td>Rango Voltaje</td><td>47.5V - 57.6V</td></tr>
+                            <tr><td>Corriente Máx. Continua</td><td>150A</td></tr>
+                            <tr><td>Corriente Pico</td><td>200A (60s)</td></tr>
+                            <tr><td>Eficiencia</td><td>≥95%</td></tr>
+                            <tr><td>Ciclos de Vida</td><td>>6,000 ciclos</td></tr>
+                            <tr><td>Vida Útil</td><td>≥15 años</td></tr>
+                            <tr><td>Peso</td><td>98 kg</td></tr>
+                            <tr><td>Dimensiones</td><td>442×560×320 mm (7U)</td></tr>
+                            <tr><td>Terminal</td><td>Amphenol SurLok Plus</td></tr>
+                            <tr><td>Comunicación</td><td>RS485, CAN, WiFi integrado</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1973, UL9540A, IEC62619, UN38.3</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectBattery('E-Box V12', 12000, 150, 51.2, 'Pytes', 234)">Seleccionar E-Box V12</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: CAPACIDAD -->
+        <section id="capacidad" class="section">
+            <h2 style="text-align: center; margin-bottom: 0.5rem; font-size: 2rem;">Verificador de Capacidad</h2>
+            <p style="text-align: center; color: rgba(255,255,255,0.6); margin-bottom: 2rem;">
+                Calcula las unidades necesarias y verifica la compatibilidad del banco
+            </p>
+
+            <div class="calculator">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                    <div class="input-group">
+                        <label>Consumo Diario (kWh)</label>
+                        <input type="number" id="consumo" placeholder="Ej: 20" step="0.1" onchange="calcularBanco()">
+                    </div>
+                    <div class="input-group">
+                        <label>Días de Autonomía</label>
+                        <select id="autonomia" onchange="calcularBanco()">
+                            <option value="1">1 día (estándar)</option>
+                            <option value="2">2 días</option>
+                            <option value="3">3 días</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>DoD Máximo (%)</label>
+                        <select id="dod" onchange="calcularBanco()">
+                            <option value="0.95" selected>95% (recomendado)</option>
+                            <option value="0.9">90%</option>
+                            <option value="0.8">80% (conservador)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Batería Seleccionada</label>
+                        <input type="text" id="bat-selected-display" readonly style="color: var(--secondary); font-weight: bold;">
+                    </div>
+                </div>
+
+                <div class="calc-result" id="calc-result">
+                    <h3>Configuración Recomendada</h3>
+                    <div class="big-number" id="unidades-recomendadas">0</div>
+                    <p style="margin-top: 0.5rem;">unidades de <span id="modelo-calc" style="font-weight: bold;"></span></p>
+                    <div style="margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: bold;" id="capacidad-total">0 kWh</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">Capacidad Total</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: bold;" id="corriente-total">0A</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">Corriente Máxima</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.5rem; font-weight: bold;" id="carga-recomendada">0A</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">Carga Recomendada</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box" id="warning-box">
+                    <strong>⚠️ Atención:</strong> <span id="warning-text"></span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">📋 Guía de Configuración</h3>
+                <ul style="list-style: none; line-height: 2;">
+                    <li>🔋 <strong>Voltaje de Carga:</strong> 52.5V - 53.5V (recomendado: 52.5V)</li>
+                    <li>⚡ <strong>Corriente de Carga:</strong> No exceder 0.5C (50% de capacidad Ah)</li>
+                    <li>🌡️ <strong>Temperatura:</strong> Operación óptima 10°C - 40°C</li>
+                    <li>🔌 <strong>Comunicación:</strong> CAN-BUS o RS485 obligatorio</li>
+                    <li>⚠️ <strong>Protección:</strong> Verificar breaker/breakers externos según modelo</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: INVERSORES -->
+        <section id="inversores" class="section">
+            <h2 style="text-align: center; margin-bottom: 0.5rem; font-size: 2rem;">Configuración de Inversores</h2>
+            <p style="text-align: center; color: rgba(255,255,255,0.6); margin-bottom: 2rem;">
+                Selecciona el inversor compatible con tu banco de baterías
+            </p>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('victron')">Victron Energy</button>
+                <button class="tab" onclick="showTab('luxpower')">LuxPower</button>
+            </div>
+
+            <!-- VICTRON -->
+            <div id="victron" class="tech-specs active">
+                <div class="product-grid">
+                    <!-- MultiPlus 3000 -->
+                    <div class="product-card" id="mp-3000">
+                        <div class="product-header">
+                            <h3 class="product-title">MultiPlus-II 48/3000</h3>
+                            <span class="brand-badge badge-victron">VICTRON</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">3kVA</span>
+                            <span class="model-tag">35A Cargador</span>
+                            <span class="model-tag">Transfer <20ms</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Continua</td><td>2,400W (3kVA)</td></tr>
+                            <tr><td>Potencia Pico (PowerAssist)</td><td>5,500W</td></tr>
+                            <tr><td>Voltaje DC</td><td>48V</td></tr>
+                            <tr><td>Rango Voltaje DC</td><td>38V - 66V</td></tr>
+                            <tr><td>Corriente Carga</td><td>35A</td></tr>
+                            <tr><td>Eficiencia</td><td>94%</td></tr>
+                            <tr><td>Transferencia</td><td><20ms (UPS)</td></tr>
+                            <tr><td>AC Input</td><td>187-265V / 45-65Hz</td></tr>
+                            <tr><td>AC Output</td><td>230V ±2%</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 6 unidades</td></tr>
+                            <tr><td>3 Fases</td><td>Sí (con 3 unidades)</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes certificado</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('MultiPlus-II 48/3000', 2400, 35, 'Victron', 3000)">Seleccionar MP 3000</button>
+                    </div>
+
+                    <!-- MultiPlus 5000 -->
+                    <div class="product-card" id="mp-5000">
+                        <div class="product-header">
+                            <h3 class="product-title">MultiPlus-II 48/5000</h3>
+                            <span class="brand-badge badge-victron">VICTRON</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">5kVA</span>
+                            <span class="model-tag">70A Cargador</span>
+                            <span class="model-tag">Transfer <20ms</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Continua</td><td>4,000W (5kVA)</td></tr>
+                            <tr><td>Potencia Pico (PowerAssist)</td><td>10,000W</td></tr>
+                            <tr><td>Voltaje DC</td><td>48V</td></tr>
+                            <tr><td>Rango Voltaje DC</td><td>38V - 66V</td></tr>
+                            <tr><td>Corriente Carga</td><td>70A</td></tr>
+                            <tr><td>Eficiencia</td><td>95%</td></tr>
+                            <tr><td>Transferencia</td><td><20ms (UPS)</td></tr>
+                            <tr><td>AC Input</td><td>187-265V / 45-65Hz</td></tr>
+                            <tr><td>AC Output</td><td>230V ±2%</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 6 unidades</td></tr>
+                            <tr><td>3 Fases</td><td>Sí (con 3 unidades)</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes certificado</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('MultiPlus-II 48/5000', 4000, 70, 'Victron', 5000)">Seleccionar MP 5000</button>
+                    </div>
+
+                    <!-- Quattro 10k -->
+                    <div class="product-card" id="quattro-10k">
+                        <div class="product-header">
+                            <h3 class="product-title">Quattro 48/10000</h3>
+                            <span class="brand-badge badge-victron">VICTRON</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">10kVA</span>
+                            <span class="model-tag">140A Cargador</span>
+                            <span class="model-tag">2 AC Inputs</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Continua</td><td>8,000W (10kVA)</td></tr>
+                            <tr><td>Potencia Pico</td><td>18,000W</td></tr>
+                            <tr><td>Voltaje DC</td><td>48V</td></tr>
+                            <tr><td>Rango Voltaje DC</td><td>38V - 66V</td></tr>
+                            <tr><td>Corriente Carga</td><td>140A</td></tr>
+                            <tr><td>Eficiencia</td><td>96%</td></tr>
+                            <tr><td>AC Inputs</td><td>2 entradas independientes</td></tr>
+                            <tr><td>AC Outputs</td><td>2 salidas (principal + auxiliar)</td></tr>
+                            <tr><td>Transferencia</td><td><20ms</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 4 sets de 3 unidades</td></tr>
+                            <tr><td>3 Fases</td><td>Sí (hasta 144kW)</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes certificado</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('Quattro 48/10000', 8000, 140, 'Victron', 10000)">Seleccionar Quattro 10k</button>
+                    </div>
+
+                    <!-- Quattro 15k -->
+                    <div class="product-card" id="quattro-15k">
+                        <div class="product-header">
+                            <h3 class="product-title">Quattro 48/15000</h3>
+                            <span class="brand-badge badge-victron">VICTRON</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">15kVA</span>
+                            <span class="model-tag">200A Cargador</span>
+                            <span class="model-tag">2 AC Inputs</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Continua</td><td>12,000W (15kVA)</td></tr>
+                            <tr><td>Potencia Pico</td><td>25,000W</td></tr>
+                            <tr><td>Voltaje DC</td><td>48V</td></tr>
+                            <tr><td>Rango Voltaje DC</td><td>38V - 66V</td></tr>
+                            <tr><td>Corriente Carga</td><td>200A</td></tr>
+                            <tr><td>Eficiencia</td><td>96%</td></tr>
+                            <tr><td>AC Inputs</td><td>2 entradas independientes</td></tr>
+                            <tr><td>AC Outputs</td><td>2 salidas (principal + auxiliar)</td></tr>
+                            <tr><td>Transferencia</td><td><20ms</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 4 sets de 3 unidades</td></tr>
+                            <tr><td>3 Fases</td><td>Sí (hasta 144kW)</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes certificado</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('Quattro 48/15000', 12000, 200, 'Victron', 15000)">Seleccionar Quattro 15k</button>
+                    </div>
+                </div>
+
+                <div class="config-panel">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">⚙️ Configuración Victron + Baterías</h3>
+                    <div class="config-item">
+                        <span class="config-label">Voltaje de Absorción</span>
+                        <span class="config-value">52.5V - 53.5V</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Voltaje de Flotación</span>
+                        <span class="config-value">52.5V</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Corriente de Carga Máx.</span>
+                        <span class="config-value" id="victron-charge-current">Según modelo (35A-200A)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Tipo de Batería</span>
+                        <span class="config-value">LiFePO4 (BMS externo)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Comunicación BMS</span>
+                        <span class="config-value">CAN-bus o RS485 (VE.Can)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Compensación Temp.</span>
+                        <span class="config-value">Deshabilitada (para LFP)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LUXPOWER -->
+            <div id="luxpower" class="tech-specs">
+                <div class="product-grid">
+                    <!-- LXP 3K -->
+                    <div class="product-card" id="lxp-3k">
+                        <div class="product-header">
+                            <h3 class="product-title">LXP 3K-5G</h3>
+                            <span class="brand-badge badge-luxpower">LUXPOWER</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">3kW</span>
+                            <span class="model-tag">60A PV</span>
+                            <span class="model-tag">Split Phase</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Nominal</td><td>3kW (EPS)</td></tr>
+                            <tr><td>Potencia PV Máx.</td><td>4.5kW (1 MPPT)</td></tr>
+                            <tr><td>Voltaje PV</td><td>90-450V (inicio 90V)</td></tr>
+                            <tr><td>Voltaje Batería</td><td>48V (40-60V)</td></tr>
+                            <tr><td>Corriente Batería</td><td>60A máxima</td></tr>
+                            <tr><td>Salida AC</td><td>120V/240V Split-phase</td></tr>
+                            <tr><td>Corriente AC Máx.</td><td>25A @ 240V</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 9 unidades</td></tr>
+                            <tr><td>Eficiencia</td><td>97.5%</td></tr>
+                            <tr><td>Switching Time</td><td><20ms</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1741, IEEE1547, CEC</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('LXP 3K-5G', 3000, 60, 'LuxPower', 3000)">Seleccionar LXP 3K</button>
+                    </div>
+
+                    <!-- LXP 6K -->
+                    <div class="product-card" id="lxp-6k">
+                        <div class="product-header">
+                            <h3 class="product-title">LXP 6K-5G</h3>
+                            <span class="brand-badge badge-luxpower">LUXPOWER</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">6kW</span>
+                            <span class="model-tag">120A PV</span>
+                            <span class="model-tag">Split Phase</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Nominal</td><td>6kW (EPS)</td></tr>
+                            <tr><td>Potencia PV Máx.</td><td>9kW (2 MPPT)</td></tr>
+                            <tr><td>Voltaje PV</td><td>90-450V (inicio 120V)</td></tr>
+                            <tr><td>Voltaje Batería</td><td>48V (40-60V)</td></tr>
+                            <tr><td>Corriente Batería</td><td>120A máxima</td></tr>
+                            <tr><td>Salida AC</td><td>120V/240V Split-phase</td></tr>
+                            <tr><td>Corriente AC Máx.</td><td>50A @ 240V</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 9 unidades</td></tr>
+                            <tr><td>Eficiencia</td><td>97.5%</td></tr>
+                            <tr><td>Switching Time</td><td><20ms</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1741, IEEE1547, CEC</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('LXP 6K-5G', 6000, 120, 'LuxPower', 6000)">Seleccionar LXP 6K</button>
+                    </div>
+
+                    <!-- LXP 8K -->
+                    <div class="product-card" id="lxp-8k">
+                        <div class="product-header">
+                            <h3 class="product-title">LXP-LB-US 8kW</h3>
+                            <span class="brand-badge badge-luxpower">LUXPOWER</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">8kW</span>
+                            <span class="model-tag">12kW PV</span>
+                            <span class="model-tag">Split Phase</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Nominal</td><td>8kW (EPS)</td></tr>
+                            <tr><td>Potencia PV Máx.</td><td>12kW (2 MPPT)</td></tr>
+                            <tr><td>Voltaje PV</td><td>100-600V (inicio 140V)</td></tr>
+                            <tr><td>Voltaje Batería</td><td>48V (40-60V)</td></tr>
+                            <tr><td>Corriente Batería</td><td>167A máx / 146A cont.</td></tr>
+                            <tr><td>Salida AC</td><td>120V/240V Split-phase</td></tr>
+                            <tr><td>Corriente AC Máx.</td><td>66.7A @ 120V / 33.3A @ 240V</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 10 unidades</td></tr>
+                            <tr><td>Eficiencia</td><td>97.5%</td></tr>
+                            <tr><td>Switching Time</td><td><20ms</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1741, IEEE1547, Rule21, CEC</td></tr>
+                            <tr><td>Características</td><td>RSD, AC Coupling, Generador</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('LXP-LB-US 8kW', 8000, 167, 'LuxPower', 8000)">Seleccionar LXP 8K</button>
+                    </div>
+
+                    <!-- LXP 12K -->
+                    <div class="product-card" id="lxp-12k">
+                        <div class="product-header">
+                            <h3 class="product-title">LXP 12K</h3>
+                            <span class="brand-badge badge-luxpower">LUXPOWER</span>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <span class="model-tag">12kW</span>
+                            <span class="model-tag">18kW PV</span>
+                            <span class="model-tag">Monofásico/Trifásico</span>
+                        </div>
+                        <table class="specs-table">
+                            <tr><td>Potencia Nominal</td><td>12kW</td></tr>
+                            <tr><td>Potencia PV Máx.</td><td>18kW (3 MPPT)</td></tr>
+                            <tr><td>Voltaje PV</td><td>100-600V (inicio 200V)</td></tr>
+                            <tr><td>Voltaje Batería</td><td>48V (40-60V)</td></tr>
+                            <tr><td>Corriente Batería</td><td>210A máxima</td></tr>
+                            <tr><td>Salida AC</td><td>240V (180-270V)</td></tr>
+                            <tr><td>Corriente AC Máx.</td><td>50A @ 240V</td></tr>
+                            <tr><td>Paralelo</td><td>Hasta 10 unidades (120kW)</td></tr>
+                            <tr><td>Eficiencia</td><td>97.5%</td></tr>
+                            <tr><td>Switching Time</td><td><20ms</td></tr>
+                            <tr><td>Certificaciones</td><td>UL1741, IEEE1547, CEC</td></tr>
+                            <tr><td>Compatibilidad</td><td>✓ Pylontech/Pytes</td></tr>
+                        </table>
+                        <button class="select-btn" onclick="selectInverter('LXP 12K', 12000, 210, 'LuxPower', 12000)">Seleccionar LXP 12K</button>
+                    </div>
+                </div>
+
+                <div class="config-panel">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">⚙️ Configuración LuxPower + Baterías</h3>
+                    <div class="config-item">
+                        <span class="config-label">Tipo de Batería</span>
+                        <span class="config-value">Lithium (LiFePO4)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Voltaje de Trabajo</span>
+                        <span class="config-value">40V - 60V (nominal 48V)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Corriente de Carga</span>
+                        <span class="config-value" id="lux-charge-current">60A-210A según modelo</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Interconexión a Red</span>
+                        <span class="config-value">Sí (configurable)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Puerto de Generador</span>
+                        <span class="config-value">Integrado (automático)</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Comunicación BMS</span>
+                        <span class="config-value">RS485/CAN (auto-detección)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: RESUMEN -->
+        <section id="resumen" class="section">
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2rem;">Resumen de Configuración</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
+                <div class="config-panel" style="border-left: 4px solid var(--pylontech);">
+                    <h3 style="color: var(--pylontech); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        🔋 Banco de Baterías
+                    </h3>
+                    <div id="resumen-baterias">
+                        <p style="color: rgba(255,255,255,0.5); font-style: italic;">No hay baterías seleccionadas</p>
+                    </div>
+                </div>
+
+                <div class="config-panel" style="border-left: 4px solid var(--luxpower);">
+                    <h3 style="color: var(--luxpower); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        ⚡ Inversor
+                    </h3>
+                    <div id="resumen-inversor">
+                        <p style="color: rgba(255,255,255,0.5); font-style: italic;">No hay inversor seleccionado</p>
+                    </div>
+                </div>
+
+                <div class="config-panel" style="border-left: 4px solid var(--success);">
+                    <h3 style="color: var(--success); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        📊 Especificaciones del Sistema
+                    </h3>
+                    <div class="config-item">
+                        <span class="config-label">Capacidad Total</span>
+                        <span class="config-value" id="sys-capacity">-</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Potencia Inversor</span>
+                        <span class="config-value" id="sys-power">-</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Corriente Máxima Bat</span>
+                        <span class="config-value" id="sys-current">-</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Autonomía Estimada</span>
+                        <span class="config-value" id="sys-autonomy">-</span>
+                    </div>
+                    <div class="config-item">
+                        <span class="config-label">Compatibilidad</span>
+                        <span class="config-value" id="sys-compat">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-panel" style="margin-top: 2rem; background: rgba(16,185,129,0.05); border: 2px solid rgba(16,185,129,0.3);">
+                <h3 style="color: var(--success); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    ✅ Checklist de Configuración
+                </h3>
+                <div class="checklist" id="checklist">
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-bat">✗</span>
+                        <span>Seleccionar batería compatible</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-cap">✗</span>
+                        <span>Verificar capacidad del banco (unidades necesarias)</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-inv">✗</span>
+                        <span>Seleccionar inversor compatible</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-volt">✗</span>
+                        <span>Configurar voltajes de carga (52.5V-53.5V)</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-curr">✗</span>
+                        <span>Verificar corriente de carga (≤0.5C recomendado)</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-com">✗</span>
+                        <span>Configurar comunicación BMS (CAN/RS485)</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="status-icon status-error" id="check-grid">✗</span>
+                        <span>Verificar inversor de interconexión si aplica</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 3rem; margin-bottom: 50px;">
+                <button class="export-btn" onclick="exportConfig()" style="font-size: 1.1rem; padding: 1rem 3rem;">
+                    📥 Exportar Configuración (JSON)
+                </button>
+                <button class="export-btn" style="background: var(--primary); margin-left: 1rem; font-size: 1.1rem; padding: 1rem 3rem;" onclick="resetConfig()">
+                    🔄 Nueva Configuración
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Barra de resumen flotante -->
+    <div class="summary-bar">
+        <div class="summary-item">
+            <span class="summary-label">Batería</span>
+            <span class="summary-value" id="summary-bat">Ninguna</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Unidades</span>
+            <span class="summary-value" id="summary-qty">0</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Capacidad</span>
+            <span class="summary-value" id="summary-cap">0 kWh</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Inversor</span>
+            <span class="summary-value" id="summary-inv">Ninguno</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-label">Estado</span>
+            <span class="summary-value" id="summary-status" style="color: var(--danger);">Incompleto</span>
+        </div>
+        <button class="export-btn" onclick="showSection('resumen')">Ver Resumen</button>
+    </div>
+
+    <script>
+        // Estado global de configuración
+        let config = {
+            battery: null,
+            batteryQty: 1,
+            inverter: null,
+            consumption: 0,
+            autonomy: 1,
+            dod: 0.95
+        };
+
+        // Navegación entre secciones
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+            const btnIndex = ['baterias', 'capacidad', 'inversores', 'resumen'].indexOf(sectionId);
+            if(btnIndex >= 0) document.querySelectorAll('.step-btn')[btnIndex].classList.add('active');
+
+            if(sectionId === 'resumen') updateResumen();
+        }
+
+        // Tabs de fichas técnicas
+        function showTab(tabId) {
+            const parent = event.target.closest('section');
+            parent.querySelectorAll('.tech-specs').forEach(t => t.classList.remove('active'));
+            parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Selección de batería
+        function selectBattery(model, capacityWh, maxCurrent, voltage, brand, capacityAh) {
+            config.battery = { 
+                model, 
+                capacity: capacityWh, 
+                maxCurrent, 
+                voltage, 
+                brand, 
+                capacityAh,
+                recommendedCharge: Math.round(capacityAh * 0.5) // 0.5C recomendado
+            };
+            config.batteryQty = 1;
+            
+            // Reset UI
+            document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.select-btn').forEach(b => {
+                if(!b.textContent.includes('✓')) b.textContent = b.textContent.replace('✓ ', '');
+            });
+            
+            // Marcar seleccionado
+            const card = event.target.closest('.product-card');
+            card.classList.add('selected');
+            event.target.classList.add('selected');
+            event.target.textContent = '✓ ' + event.target.textContent.replace('Seleccionar ', '');
+            
+            document.getElementById('bat-selected-display').value = `${model} (${brand}) - ${(capacityWh/1000).toFixed(2)}kWh`;
+            updateSummary();
+            
+            // Auto-calcular si hay consumo
+            if(document.getElementById('consumo').value) {
+                calcularBanco();
+            }
+            
+            updateChecklist();
+        }
+
+        // Selección de inversor
+        function selectInverter(model, powerW, maxChargeCurrent, brand, vaRating) {
+            config.inverter = { 
+                model, 
+                power: powerW, 
+                maxChargeCurrent, 
+                brand, 
+                vaRating 
+            };
+            
+            // Reset UI inversores
+            document.querySelectorAll('#inversores .product-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('#inversores .select-btn').forEach(b => {
+                if(!b.textContent.includes('✓')) b.textContent = b.textContent.replace('✓ ', '');
+            });
+            
+            // Marcar seleccionado
+            const card = event.target.closest('.product-card');
+            card.classList.add('selected');
+            event.target.classList.add('selected');
+            event.target.textContent = '✓ ' + event.target.textContent.replace('Seleccionar ', '');
+            
+            updateSummary();
+            updateChecklist();
+        }
+
+        // Calculadora de capacidad
+        function calcularBanco() {
+            if(!config.battery) {
+                alert('⚠️ Primero selecciona una batería en el Paso 1');
+                showSection('baterias');
+                return;
+            }
+            
+            const consumo = parseFloat(document.getElementById
